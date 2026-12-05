@@ -1,0 +1,4 @@
+config.json
+.run/
+__pycache__/
+*backup-alter-pico*/

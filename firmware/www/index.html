@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101418">
+<title>Licht</title>
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--fg:#1b1f24;--mut:#6b7280;--line:#e3e6ea;--acc:#e8a317;--accfg:#2a1d00;--on:#fff4d6;--danger:#c2410c;--ok:#15803d;--r:14px}
+@media (prefers-color-scheme:dark){:root{--bg:#101418;--card:#1a2027;--fg:#e8eaed;--mut:#8b949e;--line:#2a323b;--on:#3a2f12;--danger:#f97316;--ok:#4ade80}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+button,input,select{font:inherit;color:inherit}
+a{color:var(--acc)}
+header{position:sticky;top:0;z-index:5;background:var(--bg);padding:14px 16px 8px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header h1{font-size:20px;margin:0;flex:1;display:flex;align-items:center;gap:8px}
+.badge{font-size:12px;font-weight:500;border:1px solid var(--line);border-radius:99px;padding:2px 8px;color:var(--mut)}
+.meta{color:var(--mut);font-size:14px;display:flex;gap:12px}
+nav{display:flex;gap:4px;padding:0 16px 10px;position:sticky;top:52px;background:var(--bg);z-index:5;max-width:900px;margin:0 auto}
+nav button{flex:1;border:0;background:transparent;padding:9px;border-radius:10px;color:var(--mut);cursor:pointer}
+nav button.act{background:var(--card);color:var(--fg);box-shadow:0 1px 2px #0002;font-weight:600}
+main{padding:4px 16px 40px;max-width:900px;margin:0 auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.tile{position:relative;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 12px 12px;min-height:92px;text-align:left;cursor:pointer;display:flex;flex-direction:column;justify-content:space-between;transition:background .15s,border-color .15s}
+.tile.on{background:var(--on);border-color:var(--acc)}
+.tile .nm{font-weight:600;padding-right:28px;word-break:break-word}
+.tile .st{font-size:13px;color:var(--mut)}
+.tile.on .st{color:var(--fg)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--line);margin-right:6px;vertical-align:1px}
+.on .dot{background:var(--acc);box-shadow:0 0 8px var(--acc)}
+.tmr{position:absolute;top:6px;right:6px;border:0;background:transparent;width:34px;height:34px;border-radius:8px;color:var(--mut);cursor:pointer;font-size:17px}
+.tmr:hover{background:var(--line)}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:9px 14px;cursor:pointer}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:var(--accfg);font-weight:600}
+.btn.dng{color:var(--danger)}
+.btn.big{width:100%;padding:13px}
+.btn:disabled{opacity:.5;cursor:default}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:12px}
+.card h2{font-size:16px;margin:0 0 10px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.rule{display:flex;gap:12px;align-items:center}
+.rule .txt{flex:1;min-width:0}
+.rule .t1{font-weight:600}
+.rule .t2{font-size:13px;color:var(--mut);overflow:hidden;text-overflow:ellipsis}
+.rule.off .txt{opacity:.5}
+input[type=text],input[type=password],input[type=number],input[type=time],select{background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:8px 10px;width:100%}
+label.f{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
+label.ck{display:flex;gap:8px;align-items:center;font-size:14px;margin:12px 0;color:var(--mut)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:6px 11px;cursor:pointer;font-size:14px;user-select:none}
+.chip.sel{background:var(--acc);border-color:var(--acc);color:var(--accfg)}
+.chip small{color:var(--mut);margin-left:4px}
+.sw{position:relative;width:44px;height:26px;flex:none}
+.sw input{opacity:0;width:0;height:0}
+.sw span{position:absolute;inset:0;background:var(--line);border-radius:99px;cursor:pointer;transition:.15s}
+.sw span:before{content:"";position:absolute;width:20px;height:20px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.15s;box-shadow:0 1px 2px #0004}
+.sw input:checked+span{background:var(--acc)}
+.sw input:checked+span:before{transform:translateX(18px)}
+table{width:100%;border-collapse:collapse}
+td,th{padding:6px 4px;text-align:left;font-size:14px}
+th{color:var(--mut);font-weight:500}
+td.pin{color:var(--mut);white-space:nowrap}
+td input[type=number]{width:80px}
+dialog{border:0;border-radius:18px;padding:18px;background:var(--card);color:var(--fg);width:min(460px,94vw);max-height:90vh}
+dialog::backdrop{background:#0007}
+dialog h3{margin:0 0 6px}
+.acts{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
+.gate{max-width:360px;margin:10vh auto;padding:0 16px}
+.gate h1{margin:0 0 4px}
+.gate p{color:var(--mut);font-size:14px}
+.warn{background:#fde68a;color:#422006;border-radius:10px;padding:10px 12px;margin-bottom:12px;font-size:14px}
+.err{color:var(--danger);font-size:14px;min-height:20px;margin-top:8px}
+.muted{color:var(--mut);font-size:14px}
+.ok{color:var(--ok)}
+.empty{color:var(--mut);text-align:center;padding:30px 0}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:9px 16px;border-radius:10px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:20}
+#toast.show{opacity:1}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+
+<!-- Bluetooth: Verbinden -->
+<div id="vConnect" class="gate hide">
+  <h1>Licht</h1>
+  <p>Mit dem Relais-Pico per Bluetooth verbinden. Das Handy muss in der Nähe sein.</p>
+  <button class="btn pri big" id="btConnect">Verbinden</button>
+  <div class="err" id="connErr"></div>
+  <p id="btHint" class="hide">Dieser Browser kann kein Web Bluetooth. Nimm Chrome auf Android oder Brave mit
+    aktiviertem <code>brave://flags/#brave-web-bluetooth-api</code>. Auf dem iPhone geht es nur mit der App „Bluefy“.</p>
+  <p id="wifiLink" class="hide"></p>
+</div>
+
+<!-- Ersteinrichtung -->
+<div id="vSetup" class="gate hide">
+  <h1>Ersteinrichtung</h1>
+  <p>Leg ein Passwort fest. Damit meldest du dich künftig per Bluetooth und WLAN an.</p>
+  <form id="setupForm" class="card">
+    <label class="f">Neues Passwort (min. 6 Zeichen)</label>
+    <input id="sPw1" type="password" autocomplete="new-password">
+    <label class="f">Wiederholen</label>
+    <input id="sPw2" type="password" autocomplete="new-password">
+    <div class="err" id="setupErr"></div>
+    <button class="btn pri big">Passwort festlegen</button>
+  </form>
+</div>
+
+<!-- Login -->
+<div id="vLogin" class="gate hide">
+  <h1>Licht</h1>
+  <form id="loginForm" class="card">
+    <label class="f" for="pw">Passwort</label>
+    <input id="pw" type="password" autocomplete="current-password">
+    <label class="ck bt-only"><input type="checkbox" id="remember" checked> Auf diesem Gerät merken</label>
+    <div class="err" id="loginErr"></div>
+    <button class="btn pri big">Anmelden</button>
+  </form>
+</div>
+
+<div id="vApp" class="hide">
+  <header>
+    <h1>Licht <span class="badge" id="via"></span></h1>
+    <div class="meta"><span id="clock">--:--</span><span id="sun"></span></div>
+    <button class="btn dng" id="allOff">Alles aus</button>
+  </header>
+  <nav>
+    <button data-tab="switch" class="act">Schalten</button>
+    <button data-tab="rules">Zeitpläne</button>
+    <button data-tab="settings">Einstellungen</button>
+  </nav>
+  <main>
+    <div id="syncWarn" class="warn hide">Uhrzeit unbekannt: Der Pico braucht WLAN mit Internet für die Uhrzeit. Bis dahin laufen keine Zeitpläne. Einrichten unter <b>Einstellungen → WLAN</b>.</div>
+
+    <section id="tab-switch"><div class="grid" id="tiles"></div></section>
+
+    <section id="tab-rules" class="hide">
+      <div class="row" style="justify-content:space-between;margin-bottom:12px">
+        <span class="muted" id="ruleCount"></span>
+        <button class="btn pri" id="addRule">+ Zeitplan</button>
+      </div>
+      <div id="rules"></div>
+    </section>
+
+    <section id="tab-settings" class="hide">
+      <div class="card">
+        <h2>WLAN</h2>
+        <div id="wStatus" class="muted"></div>
+        <div id="wOpen" class="hide" style="margin-top:6px"></div>
+        <div class="row" style="margin-top:12px"><button class="btn" id="wScan">Netzwerke suchen</button></div>
+        <div class="chips" id="wNets" style="margin-top:10px"></div>
+        <label class="f">Netzwerkname (SSID, nur 2,4 GHz)</label><input id="wSsid" type="text" maxlength="32" autocomplete="off">
+        <label class="f">WLAN-Passwort</label><input id="wPw" type="password" autocomplete="off">
+        <div class="muted http-only" style="margin-top:8px">Achtung: Beim Wechsel des WLANs bricht diese Seite ab. Danach unter der neuen Adresse öffnen oder per Bluetooth.</div>
+        <div class="err" id="wErr"></div>
+        <div class="row"><button class="btn pri" id="wSave">Verbinden</button><button class="btn dng" id="wForget">WLAN entfernen</button></div>
+      </div>
+      <div class="card">
+        <h2>Relais</h2>
+        <table>
+          <thead><tr><th>Pin</th><th>Name</th><th title="Automatisch aus nach X Minuten (0 = nie)">Auto-aus&nbsp;min</th><th>Anzeigen</th></tr></thead>
+          <tbody id="cfgRelays"></tbody>
+        </table>
+      </div>
+      <div class="card">
+        <h2>Standort (für Sonnenauf-/-untergang)</h2>
+        <div class="row">
+          <div style="flex:1"><label class="f">Breitengrad</label><input id="lat" type="number" step="0.01"></div>
+          <div style="flex:1"><label class="f">Längengrad</label><input id="lon" type="number" step="0.01"></div>
+        </div>
+        <div class="row" style="margin-top:12px"><button class="btn pri" id="saveCfg">Relais &amp; Standort speichern</button></div>
+      </div>
+      <div class="card">
+        <h2>Passwort ändern</h2>
+        <label class="f">Aktuelles Passwort</label><input id="pwOld" type="password" autocomplete="current-password">
+        <label class="f">Neues Passwort (min. 6 Zeichen)</label><input id="pwNew" type="password" autocomplete="new-password">
+        <div class="err" id="pwErr"></div>
+        <button class="btn" id="savePw">Passwort ändern</button>
+      </div>
+      <button class="btn" id="logout">Abmelden</button>
+    </section>
+  </main>
+</div>
+
+<dialog id="timerDlg">
+  <h3 id="timerName"></h3>
+  <div class="muted" style="margin-bottom:12px">Einschalten für …</div>
+  <div class="chips" id="timerChips"></div>
+  <label class="f">Eigene Dauer (Minuten)</label>
+  <div class="row"><input id="timerMin" type="number" min="1" max="1440" style="flex:1;width:auto"><button class="btn pri" id="timerGo">An</button></div>
+  <div class="acts"><button class="btn" id="timerOn">Dauerhaft an</button><button class="btn" id="timerOff">Aus</button><button class="btn" data-close>Schliessen</button></div>
+</dialog>
+
+<dialog id="ruleDlg">
+  <h3 id="ruleTitle">Zeitplan</h3>
+  <label class="f">Name (optional)</label>
+  <input id="rName" type="text" maxlength="40" placeholder="z. B. Aussenlicht abends">
+  <label class="f">Relais</label>
+  <div class="chips" id="rRelays"></div>
+  <div class="row">
+    <div style="flex:1"><label class="f">Aktion</label>
+      <select id="rAction"><option value="on">Einschalten</option><option value="off">Ausschalten</option><option value="toggle">Umschalten</option></select></div>
+    <div style="flex:1"><label class="f">Auslöser</label>
+      <select id="rTrigger"><option value="time">Uhrzeit</option><option value="sunrise">Sonnenaufgang</option><option value="sunset">Sonnenuntergang</option></select></div>
+  </div>
+  <div id="rTimeBox"><label class="f">Uhrzeit</label><input id="rTime" type="time" value="18:00"></div>
+  <div id="rOffBox" class="hide"><label class="f">Versatz in Minuten (− früher, + später)</label><input id="rOffset" type="number" value="0" min="-720" max="720"></div>
+  <div id="rDurBox"><label class="f">Danach automatisch aus nach (Minuten, 0 = nein)</label><input id="rDuration" type="number" value="0" min="0" max="1440"></div>
+  <label class="f">Tage</label>
+  <div class="chips" id="rDays"></div>
+  <div class="err" id="ruleErr"></div>
+  <div class="acts"><button class="btn dng hide" id="rDelete">Löschen</button><span style="flex:1"></span><button class="btn" data-close>Abbrechen</button><button class="btn pri" id="rSave">Speichern</button></div>
+</dialog>
+
+<div id="toast"></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const DAYS = ["Mo","Di","Mi","Do","Fr","Sa","So"];
+// Vom Pico per http ausgeliefert -> WLAN-Modus. Per https (GitHub Pages) oder ?ble -> Bluetooth-Modus.
+const BLE = location.protocol === "https:" || new URLSearchParams(location.search).has("ble");
+let S = {relays: []}, RULES = [], CFG = null, timerId = null, editIdx = -1, poll = null;
+
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function toast(msg) {
+  const t = $("#toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("show"), 2400);
+}
+function show(id) {
+  for (const v of ["vConnect", "vSetup", "vLogin", "vApp"]) $("#" + v).classList.toggle("hide", v !== id);
+  if (id !== "vApp") { clearInterval(poll); poll = null; }
+}
+document.querySelectorAll(BLE ? ".http-only" : ".bt-only").forEach(e => e.classList.add("hide"));
+
+// ================= Transport: Bluetooth =================
+const SVC = "8c1d0001-5a4e-4b8e-9d6b-7f2a3c4e5d60";
+const RX  = "8c1d0002-5a4e-4b8e-9d6b-7f2a3c4e5d60";
+const TX  = "8c1d0003-5a4e-4b8e-9d6b-7f2a3c4e5d60";
+let dev = null, rxC = null, reqId = 0, inbuf = "", writeQ = Promise.resolve(), manualDisc = false;
+const pending = new Map(), enc = new TextEncoder(), dec = new TextDecoder();
+
+function onNotify(e) {
+  inbuf += dec.decode(e.target.value, {stream: true});
+  let k;
+  while ((k = inbuf.indexOf("\n")) >= 0) {
+    const line = inbuf.slice(0, k); inbuf = inbuf.slice(k + 1);
+    let m; try { m = JSON.parse(line); } catch (err) { continue; }
+    const p = pending.get(m.i);
+    if (p) { pending.delete(m.i); clearTimeout(p.t); p.res(m); }
+  }
+}
+
+async function bleOpen() {
+  const srv = await dev.gatt.connect();
+  const s = await srv.getPrimaryService(SVC);
+  rxC = await s.getCharacteristic(RX);
+  const tx = await s.getCharacteristic(TX);
+  inbuf = "";
+  tx.addEventListener("characteristicvaluechanged", onNotify);
+  await tx.startNotifications();
+}
+
+function bleReq(m, p, d) {
+  if (!dev || !dev.gatt.connected) return Promise.reject(new Error("Nicht verbunden"));
+  const i = ++reqId;
+  const bytes = enc.encode(JSON.stringify({i, m, p, d}) + "\n");
+  const done = new Promise((res, rej) => {
+    pending.set(i, {res, t: setTimeout(() => { pending.delete(i); rej(new Error("Keine Antwort vom Pico")); }, 12000)});
+  });
+  const w = writeQ.catch(() => {}).then(async () => {  // Schreibvorgänge strikt nacheinander
+    for (let o = 0; o < bytes.length; o += 180) {
+      const c = bytes.slice(o, o + 180);
+      await (rxC.writeValueWithResponse ? rxC.writeValueWithResponse(c) : rxC.writeValue(c));
+    }
+  });
+  writeQ = w;
+  w.catch(() => { const p = pending.get(i); if (p) { pending.delete(i); clearTimeout(p.t); } });
+  return Promise.all([w, done]).then(r => r[1]);
+}
+
+async function onDisconnected() {
+  pending.forEach(p => clearTimeout(p.t)); pending.clear();
+  if (manualDisc) { manualDisc = false; return; }
+  toast("Bluetooth getrennt, verbinde neu …");
+  for (let n = 0; n < 3; n++) {
+    await new Promise(r => setTimeout(r, 1500));
+    try { await bleOpen(); return afterConnect(); } catch (e) {}
+  }
+  $("#connErr").textContent = "Verbindung verloren.";
+  show("vConnect");
+}
+
+$("#btConnect").onclick = async () => {
+  $("#connErr").textContent = "";
+  try {
+    dev = await navigator.bluetooth.requestDevice({filters: [{services: [SVC]}, {namePrefix: "Relais"}], optionalServices: [SVC]});
+    dev.addEventListener("gattserverdisconnected", onDisconnected);
+    $("#btConnect").disabled = true; $("#btConnect").textContent = "Verbinde …";
+    await bleOpen();
+    await afterConnect();
+  } catch (err) {
+    if (err.name !== "NotFoundError") $("#connErr").textContent = err.message;
+  } finally { $("#btConnect").disabled = false; $("#btConnect").textContent = "Verbinden"; }
+};
+
+// Passwort-Hash wie auf dem Pico (sha256, Salt, Runden) – für den Challenge-Login
+const hexToBytes = h => new Uint8Array(h.match(/../g).map(x => parseInt(x, 16)));
+const toHex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join("");
+const cat = (a, b) => { const r = new Uint8Array(a.length + b.length); r.set(a); r.set(b, a.length); return r; };
+const sha = b => crypto.subtle.digest("SHA-256", b).then(x => new Uint8Array(x));
+async function pwHash(pw, saltHex, rounds) {
+  const salt = hexToBytes(saltHex);
+  let h = await sha(cat(salt, enc.encode(pw)));
+  for (let i = 0; i < rounds; i++) h = await sha(cat(h, salt));
+  return toHex(h);
+}
+const keyFor = () => "relais-key-" + (dev ? dev.id : "");
+async function bleLogin(pw, savedHash) {
+  const ch = await api("/api/challenge");
+  const h = savedHash || await pwHash(pw, ch.salt, ch.rounds);
+  const proof = toHex(await sha(enc.encode(h + ch.nonce)));
+  await api("/api/login", {proof});
+  return h;
+}
+
+// ================= Transport: gemeinsam =================
+async function api(path, body) {
+  let status, j;
+  if (BLE) {
+    const r = await bleReq(body === undefined ? "GET" : "POST", path, body);
+    status = r.s; j = r.d || {};
+  } else {
+    const opt = body === undefined ? {} : {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)};
+    const r = await fetch(path, opt);
+    status = r.status; j = {};
+    try { j = await r.json(); } catch (e) {}
+  }
+  if (status === 401 && path !== "/api/login") { show("vLogin"); throw new Error("nicht angemeldet"); }
+  if (status !== 200) { const e = new Error(j.error || ("Fehler " + status)); e.status = status; throw e; }
+  return j;
+}
+
+async function afterConnect() {
+  const info = await api("/api/info");
+  if (info.setup) return show("vSetup");
+  if (info.auth) return enterApp();
+  if (BLE) {
+    const saved = localStorage.getItem(keyFor());
+    if (saved) {
+      try { await bleLogin(null, saved); return enterApp(); }
+      catch (e) { if (e.status === 403) localStorage.removeItem(keyFor()); }
+    }
+  }
+  show("vLogin"); $("#pw").focus();
+}
+
+async function enterApp() {
+  show("vApp");
+  $("#via").textContent = BLE ? "Bluetooth" : "WLAN";
+  try { setState(await api("/api/state")); } catch (e) {}
+  loadRules();
+  if (!poll) poll = setInterval(refresh, BLE ? 4000 : 3000);
+}
+async function refresh() {
+  if (document.hidden) return;
+  try { setState(await api("/api/state")); } catch (e) {}
+}
+
+$("#loginForm").onsubmit = async e => {
+  e.preventDefault(); $("#loginErr").textContent = "";
+  const pw = $("#pw").value;
+  try {
+    if (BLE) {
+      const h = await bleLogin(pw);
+      if ($("#remember").checked) localStorage.setItem(keyFor(), h);
+    } else await api("/api/login", {password: pw});
+    $("#pw").value = ""; enterApp();
+  } catch (err) { $("#loginErr").textContent = err.message; }
+};
+
+$("#setupForm").onsubmit = async e => {
+  e.preventDefault(); $("#setupErr").textContent = "";
+  const a = $("#sPw1").value;
+  if (a !== $("#sPw2").value) return $("#setupErr").textContent = "Passwörter stimmen nicht überein";
+  try {
+    await api("/api/setup", {password: a});
+    if (BLE) { const h = await bleLogin(a); localStorage.setItem(keyFor(), h); }
+    $("#sPw1").value = $("#sPw2").value = "";
+    toast("Passwort festgelegt");
+    await enterApp();
+    document.querySelector('nav [data-tab="settings"]').click();  // als Nächstes: WLAN
+  } catch (err) { $("#setupErr").textContent = err.message; }
+};
+
+// ================= Schalten =================
+function fmtRem(s) {
+  if (!s) return "";
+  const h = Math.floor(s / 3600), m = Math.ceil((s % 3600) / 60);
+  return h ? ` · noch ${h} h ${m} min` : ` · noch ${Math.ceil(s / 60)} min`;
+}
+
+function setState(st) {
+  S = st;
+  $("#clock").textContent = st.synced ? st.time : "";
+  $("#sun").textContent = st.sun && st.sun.rise ? `☀ ${st.sun.rise} – ${st.sun.set}` : "";
+  $("#syncWarn").classList.toggle("hide", st.synced);
+  renderWifi(st.wifi);
+  const vis = st.relays.filter(r => !r.hidden);
+  $("#tiles").innerHTML = vis.length ? vis.map(r => `
+    <div class="tile ${r.on ? "on" : ""}" data-id="${r.id}" role="button" tabindex="0">
+      <div class="nm">${esc(r.name)}</div>
+      <div class="st"><span class="dot"></span>${r.on ? "An" : "Aus"}${fmtRem(r.remaining)}</div>
+      <button class="tmr" data-timer="${r.id}" title="Timer" aria-label="Timer">⏱</button>
+    </div>`).join("") : `<div class="empty">Alle Relais sind ausgeblendet.</div>`;
+}
+
+$("#tiles").onclick = async e => {
+  const tb = e.target.closest("[data-timer]");
+  if (tb) { e.stopPropagation(); return openTimer(+tb.dataset.timer); }
+  const t = e.target.closest(".tile"); if (!t) return;
+  const id = +t.dataset.id, r = S.relays.find(x => x.id === id);
+  t.classList.toggle("on", !r.on);
+  try { setState(await api("/api/relay", {id, on: !r.on})); } catch (err) { toast(err.message); refresh(); }
+};
+$("#tiles").onkeydown = e => { if (e.key === "Enter" && e.target.classList.contains("tile")) e.target.click(); };
+
+$("#allOff").onclick = async () => {
+  try { setState(await api("/api/all-off", {})); toast("Alles ausgeschaltet"); } catch (err) { toast(err.message); }
+};
+
+function openTimer(id) {
+  timerId = id;
+  $("#timerName").textContent = S.relays.find(x => x.id === id).name;
+  $("#timerChips").innerHTML = [5, 15, 30, 60, 120, 240].map(m =>
+    `<span class="chip" data-m="${m}">${m < 60 ? m + " min" : m / 60 + " h"}</span>`).join("");
+  $("#timerMin").value = "";
+  $("#timerDlg").showModal();
+}
+async function setRelay(on, minutes) {
+  const body = {id: timerId, on}; if (minutes !== undefined) body.minutes = minutes;
+  try { setState(await api("/api/relay", body)); $("#timerDlg").close(); } catch (err) { toast(err.message); }
+}
+$("#timerChips").onclick = e => { const c = e.target.closest("[data-m]"); if (c) setRelay(true, +c.dataset.m); };
+$("#timerGo").onclick = () => { const m = +$("#timerMin").value; if (m > 0) setRelay(true, m); };
+$("#timerOn").onclick = () => setRelay(true, 0);
+$("#timerOff").onclick = () => setRelay(false);
+
+// ================= Zeitpläne =================
+async function loadRules() {
+  try { RULES = (await api("/api/schedules")).rules; renderRules(); } catch (e) {}
+}
+function daysText(d) {
+  const k = d.join(",");
+  if (k === "0,1,2,3,4,5,6") return "Täglich";
+  if (k === "0,1,2,3,4") return "Mo–Fr";
+  if (k === "5,6") return "Sa, So";
+  return d.map(i => DAYS[i]).join(", ");
+}
+function trigText(r) {
+  if (r.trigger === "time") return r.time;
+  const n = r.trigger === "sunrise" ? "Sonnenaufgang" : "Sonnenuntergang";
+  return r.offset ? `${n} ${r.offset > 0 ? "+" : "−"}${Math.abs(r.offset)} min` : n;
+}
+const ACT = {on: "An", off: "Aus", toggle: "Umschalten"};
+const relayName = id => { const r = S.relays.find(x => x.id === id); return r ? r.name : "GP" + id; };
+
+function renderRules() {
+  $("#ruleCount").textContent = RULES.length ? `${RULES.length} Zeitplan${RULES.length > 1 ? "e" : ""}` : "";
+  $("#rules").innerHTML = RULES.length ? RULES.map((r, i) => `
+    <div class="card rule ${r.enabled ? "" : "off"}">
+      <label class="sw" title="Aktiv"><input type="checkbox" data-en="${i}" ${r.enabled ? "checked" : ""}><span></span></label>
+      <div class="txt" data-edit="${i}" style="cursor:pointer">
+        <div class="t1">${esc(trigText(r))} · ${ACT[r.action]}${r.duration && r.action === "on" ? ` für ${r.duration} min` : ""}${r.name ? " · " + esc(r.name) : ""}</div>
+        <div class="t2">${daysText(r.days)} · ${r.relays.map(id => esc(relayName(id))).join(", ")}</div>
+      </div>
+      <button class="btn" data-edit="${i}">Bearbeiten</button>
+    </div>`).join("") : `<div class="empty">Noch keine Zeitpläne.<br>Zum Beispiel: Aussenlicht bei Sonnenuntergang an, um 23:00 aus.</div>`;
+}
+async function saveRules(rules) { RULES = (await api("/api/schedules", {rules})).rules; renderRules(); }
+
+$("#rules").onclick = e => { const b = e.target.closest("[data-edit]"); if (b) openRule(+b.dataset.edit); };
+$("#rules").onchange = async e => {
+  const c = e.target.closest("[data-en]"); if (!c) return;
+  const rules = RULES.map(r => ({...r})); rules[+c.dataset.en].enabled = c.checked;
+  try { await saveRules(rules); } catch (err) { toast(err.message); renderRules(); }
+};
+$("#addRule").onclick = () => openRule(-1);
+function chipToggle(e) { const c = e.target.closest(".chip"); if (c) c.classList.toggle("sel"); }
+$("#rRelays").onclick = chipToggle; $("#rDays").onclick = chipToggle;
+function syncRuleForm() {
+  const t = $("#rTrigger").value;
+  $("#rTimeBox").classList.toggle("hide", t !== "time");
+  $("#rOffBox").classList.toggle("hide", t === "time");
+  $("#rDurBox").classList.toggle("hide", $("#rAction").value !== "on");
+}
+$("#rTrigger").onchange = syncRuleForm; $("#rAction").onchange = syncRuleForm;
+
+function openRule(i) {
+  editIdx = i;
+  const r = i >= 0 ? RULES[i] : {name: "", trigger: "time", time: "18:00", offset: 0, action: "on", duration: 0, relays: [], days: [0,1,2,3,4,5,6], enabled: true};
+  $("#ruleTitle").textContent = i >= 0 ? "Zeitplan bearbeiten" : "Neuer Zeitplan";
+  $("#rName").value = r.name || "";
+  $("#rAction").value = r.action; $("#rTrigger").value = r.trigger;
+  $("#rTime").value = r.time || "18:00"; $("#rOffset").value = r.offset || 0; $("#rDuration").value = r.duration || 0;
+  $("#rRelays").innerHTML = S.relays.filter(x => !x.hidden || r.relays.includes(x.id)).map(x =>
+    `<span class="chip ${r.relays.includes(x.id) ? "sel" : ""}" data-id="${x.id}">${esc(x.name)}</span>`).join("");
+  $("#rDays").innerHTML = DAYS.map((d, k) => `<span class="chip ${r.days.includes(k) ? "sel" : ""}" data-d="${k}">${d}</span>`).join("");
+  $("#rDelete").classList.toggle("hide", i < 0);
+  $("#ruleErr").textContent = "";
+  syncRuleForm();
+  $("#ruleDlg").showModal();
+}
+$("#rSave").onclick = async () => {
+  const r = {
+    name: $("#rName").value.trim(),
+    enabled: editIdx >= 0 ? RULES[editIdx].enabled : true,
+    action: $("#rAction").value, trigger: $("#rTrigger").value,
+    relays: [...$("#rRelays").querySelectorAll(".sel")].map(c => +c.dataset.id),
+    days: [...$("#rDays").querySelectorAll(".sel")].map(c => +c.dataset.d),
+    duration: +$("#rDuration").value || 0,
+  };
+  if (r.trigger === "time") r.time = $("#rTime").value; else r.offset = +$("#rOffset").value || 0;
+  const rules = RULES.slice();
+  if (editIdx >= 0) rules[editIdx] = r; else rules.push(r);
+  try { await saveRules(rules); $("#ruleDlg").close(); toast("Gespeichert"); }
+  catch (err) { $("#ruleErr").textContent = err.message; }
+};
+$("#rDelete").onclick = async () => {
+  try { await saveRules(RULES.filter((_, k) => k !== editIdx)); $("#ruleDlg").close(); toast("Gelöscht"); }
+  catch (err) { $("#ruleErr").textContent = err.message; }
+};
+
+// ================= WLAN =================
+function renderWifi(w) {
+  if (!w) return;
+  let t;
+  if (w.connected) t = `<span class="ok">● Verbunden</span> mit <b>${esc(w.ssid)}</b> · IP ${esc(w.ip)}${w.rssi ? ` · Signal ${w.rssi} dBm` : ""}`;
+  else if (!w.ssid) t = "Kein WLAN eingerichtet.";
+  else if (w.state === "fehler") t = `<span style="color:var(--danger)">● Verbindung zu <b>${esc(w.ssid)}</b> fehlgeschlagen</span>. Passwort prüfen, nur 2,4 GHz.`;
+  else t = `Verbinde mit <b>${esc(w.ssid)}</b> …`;
+  $("#wStatus").innerHTML = t;
+  if (BLE && w.connected) {
+    const url = `http://${w.ip}/`;
+    $("#wOpen").innerHTML = `Im selben WLAN auch direkt erreichbar: <a href="${url}" target="_blank" rel="noopener">${url}</a> (oder http://${esc(w.hostname)}.local)`;
+    $("#wOpen").classList.remove("hide");
+    localStorage.setItem("relais-ip", w.ip);
+  } else $("#wOpen").classList.add("hide");
+  if (document.activeElement !== $("#wSsid") && !$("#wSsid").value && w.ssid) $("#wSsid").value = w.ssid;
+}
+$("#wScan").onclick = async () => {
+  $("#wScan").disabled = true; $("#wScan").textContent = "Suche …"; $("#wErr").textContent = "";
+  try {
+    const n = (await api("/api/wifi-scan")).networks;
+    $("#wNets").innerHTML = n.length ? n.map(x =>
+      `<span class="chip" data-ssid="${esc(x.ssid)}">${esc(x.ssid)}<small>${x.rssi} dBm${x.secure ? "" : " · offen"}</small></span>`).join("")
+      : `<span class="muted">Keine Netzwerke gefunden.</span>`;
+  } catch (err) { $("#wErr").textContent = err.message; }
+  $("#wScan").disabled = false; $("#wScan").textContent = "Netzwerke suchen";
+};
+$("#wNets").onclick = e => { const c = e.target.closest("[data-ssid]"); if (c) { $("#wSsid").value = c.dataset.ssid; $("#wPw").focus(); } };
+async function setWifi(ssid, password) {
+  $("#wErr").textContent = "";
+  try { renderWifi(await api("/api/wifi", {ssid, password})); $("#wPw").value = ""; toast(ssid ? "WLAN gespeichert, verbinde …" : "WLAN entfernt"); }
+  catch (err) { $("#wErr").textContent = err.message; }
+}
+$("#wSave").onclick = () => { const s = $("#wSsid").value.trim(); if (!s) return $("#wErr").textContent = "Netzwerkname fehlt"; setWifi(s, $("#wPw").value); };
+$("#wForget").onclick = () => { $("#wSsid").value = ""; setWifi("", ""); };
+
+// ================= Einstellungen =================
+async function loadCfg() {
+  try { CFG = await api("/api/config"); } catch (e) { return; }
+  $("#cfgRelays").innerHTML = CFG.relays.map(r => `
+    <tr data-id="${r.id}">
+      <td class="pin">GP${r.id}</td>
+      <td><input type="text" class="cName" maxlength="30" value="${esc(r.name)}"></td>
+      <td><input type="number" class="cAuto" min="0" max="1440" value="${r.auto_off}"></td>
+      <td><label class="sw"><input type="checkbox" class="cShow" ${r.hidden ? "" : "checked"}><span></span></label></td>
+    </tr>`).join("");
+  $("#lat").value = CFG.lat; $("#lon").value = CFG.lon;
+}
+$("#saveCfg").onclick = async () => {
+  const relays = [...$("#cfgRelays").querySelectorAll("tr")].map(tr => ({
+    id: +tr.dataset.id, name: tr.querySelector(".cName").value.trim(),
+    auto_off: +tr.querySelector(".cAuto").value || 0, hidden: !tr.querySelector(".cShow").checked,
+  }));
+  try { await api("/api/config", {relays, lat: +$("#lat").value, lon: +$("#lon").value}); toast("Gespeichert"); refresh(); loadCfg(); }
+  catch (err) { toast(err.message); }
+};
+$("#savePw").onclick = async () => {
+  $("#pwErr").textContent = "";
+  try {
+    await api("/api/password", {old: $("#pwOld").value, new: $("#pwNew").value});
+    if (BLE) localStorage.removeItem(keyFor());
+    $("#pwOld").value = $("#pwNew").value = ""; toast("Passwort geändert");
+  } catch (err) { $("#pwErr").textContent = err.message; }
+};
+$("#logout").onclick = async () => {
+  if (BLE) {
+    localStorage.removeItem(keyFor());
+    manualDisc = true; if (dev && dev.gatt.connected) dev.gatt.disconnect();
+    return show("vConnect");
+  }
+  try { await api("/api/logout", {}); } catch (e) {}
+  show("vLogin");
+};
+
+// ================= Tabs / Dialoge / Start =================
+document.querySelector("nav").onclick = e => {
+  const b = e.target.closest("[data-tab]"); if (!b) return;
+  document.querySelectorAll("nav button").forEach(x => x.classList.toggle("act", x === b));
+  for (const t of ["switch", "rules", "settings"]) $("#tab-" + t).classList.toggle("hide", t !== b.dataset.tab);
+  if (b.dataset.tab === "rules") loadRules();
+  if (b.dataset.tab === "settings") loadCfg();
+};
+document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => b.closest("dialog").close());
+document.addEventListener("visibilitychange", () => { if (!document.hidden && poll) refresh(); });
+
+if (BLE) {
+  show("vConnect");
+  if (!navigator.bluetooth) { $("#btHint").classList.remove("hide"); $("#btConnect").disabled = true; }
+  const ip = localStorage.getItem("relais-ip");
+  if (ip) { $("#wifiLink").innerHTML = `Im Heim-WLAN: <a href="http://${esc(ip)}/">http://${esc(ip)}/</a>`; $("#wifiLink").classList.remove("hide"); }
+} else {
+  afterConnect().catch(err => { show("vLogin"); $("#loginErr").textContent = err.message; });
+}
+</script>
+</body>
+</html>
