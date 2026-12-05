@@ -42,6 +42,13 @@ class Relays:
     def exists(self, p):
         return p in self.defs
 
+    def set_active_low(self, v):
+        """Ansteuerung für alle Relais umstellen; logischer Zustand bleibt, Pegel werden neu gesetzt."""
+        self.cfg["active_low"] = bool(v)
+        for p in self.order:
+            self.defs[p].pop("active_low", None)
+            self.pins[p].value(self._level(p, self.on[p]))
+
     def set(self, p, on, minutes=None, now=0):
         if p not in self.defs:
             return False

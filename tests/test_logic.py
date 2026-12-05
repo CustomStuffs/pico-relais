@@ -62,4 +62,7 @@ T += 4 * 60; sch.tick(); assert rel.on[1], "verpasste Minute nicht nachgeholt"
 rel.save_if_dirty(); Pin.log.clear()
 rel2 = Relays(dict(cfg2))
 assert rel2.on[1] and not rel2.on[0] and Pin.log == {0: 1, 1: 1}
+# Ansteuerung umstellen: logischer Zustand bleibt, Pegel kippen
+rel2.set_active_low(False)
+assert rel2.on[1] and Pin.log == {0: 0, 1: 1} and rel2.cfg["active_low"] is False
 print("alle Tests ok")

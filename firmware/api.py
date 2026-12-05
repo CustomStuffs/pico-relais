@@ -176,6 +176,7 @@ class Api:
                             "auto_off": int(self.relays.defs[q].get("auto_off", 0))} for q in self.relays.order],
                 "lat": self.cfg.get("lat", 47.37),
                 "lon": self.cfg.get("lon", 8.54),
+                "active_low": bool(self.cfg.get("active_low", True)),
             }
 
         if p == "/api/password" and m == "POST":
@@ -212,6 +213,8 @@ class Api:
                 d["hidden"] = bool(r["hidden"])
             if "auto_off" in r:
                 d["auto_off"] = max(0, min(1440, int(r["auto_off"] or 0)))
+        if "active_low" in data:
+            self.relays.set_active_low(data["active_low"])
         if "lat" in data:
             lat = float(data["lat"])
             if not -90 <= lat <= 90:

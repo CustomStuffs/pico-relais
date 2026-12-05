@@ -156,6 +156,12 @@ dialog h3{margin:0 0 6px}
       </div>
       <div class="card">
         <h2>Relais</h2>
+        <label class="f">Relais zieht an bei</label>
+        <select id="activeLow">
+          <option value="1">LOW-Signal: übliche Relaismodule mit Optokoppler</option>
+          <option value="0">HIGH-Signal: ULN2803, Transistor, Test-LED</option>
+        </select>
+        <div class="muted" style="margin:6px 0 10px">Ist „An“ und „Aus“ vertauscht, hier umstellen.</div>
         <table>
           <thead><tr><th>Pin</th><th>Name</th><th title="Automatisch aus nach X Minuten (0 = nie)">Auto-aus&nbsp;min</th><th>Anzeigen</th></tr></thead>
           <tbody id="cfgRelays"></tbody>
@@ -576,13 +582,18 @@ async function loadCfg() {
       <td><label class="sw"><input type="checkbox" class="cShow" ${r.hidden ? "" : "checked"}><span></span></label></td>
     </tr>`).join("");
   $("#lat").value = CFG.lat; $("#lon").value = CFG.lon;
+  $("#activeLow").value = CFG.active_low ? "1" : "0";
 }
+$("#activeLow").onchange = async () => {  // sofort anwenden, damit man es direkt sieht
+  try { await api("/api/config", {active_low: $("#activeLow").value === "1"}); toast("Ansteuerung umgestellt"); refresh(); }
+  catch (err) { toast(err.message); }
+};
 $("#saveCfg").onclick = async () => {
   const relays = [...$("#cfgRelays").querySelectorAll("tr")].map(tr => ({
     id: +tr.dataset.id, name: tr.querySelector(".cName").value.trim(),
     auto_off: +tr.querySelector(".cAuto").value || 0, hidden: !tr.querySelector(".cShow").checked,
   }));
-  try { await api("/api/config", {relays, lat: +$("#lat").value, lon: +$("#lon").value}); toast("Gespeichert"); refresh(); loadCfg(); }
+  try { await api("/api/config", {relays, lat: +$("#lat").value, lon: +$("#lon").value, active_low: $("#activeLow").value === "1"}); toast("Gespeichert"); refresh(); loadCfg(); }
   catch (err) { toast(err.message); }
 };
 $("#savePw").onclick = async () => {
